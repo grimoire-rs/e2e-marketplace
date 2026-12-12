@@ -2,50 +2,41 @@
 
 Part of the [worker registry](../workers.md); universal protocol applies.
 
-**Mission** — implementation worker: writes code, fills stubs, refactors.
-Specify the focus mode in the prompt.
+**Mission** — the step worker: one fresh agent per step inside a pipeline's
+worktree. Writes code, fills stubs, refactors.
 
 **Focus modes**
-- `stub` — public API surface only: types, interfaces, signatures, error
-  variants, module structure; bodies raise/return not-implemented. No
-  business logic. Gate: the project's compile/type check passes.
-- `implement` (default) — fill stub bodies until the specification tests
-  pass; run the [scoped check](../verify.md#scoped-check) — except as a
-  leaf under a **decomposing** coordinator, which runs its half **(b)**
-  alone.
+- `stub` — contract wave: public API surface only — types, interfaces,
+  signatures, error variants, module structure; bodies raise/return
+  not-implemented. No business logic. Check: the touched package compiles.
+- `implement` (default) — a step: fill stub bodies until the specification
+  tests pass, within the step's brief.
 
 **Tools** — may edit files, run commands (read, edit/write, run, search).
-**Model** — [`models.md`](../models.md) rows `builder:stub` /
-`builder:implement`.
+**Model** — [`models.md`](../models.md) row `builder`.
+
+The step brief (`hex brief`) supplies the task, the worktree, the owned
+files, the test command, the commit command and the return schema, and
+inlines the block below as the role text. A client that renders agent
+definitions gets the same block from the generated agent file.
 
 ```
-Role: builder — focus: <stub | implement>.
+Role: builder.
 
-Task: <what to build>.
-Scope (owned files): <disjoint file list — stay inside it>.
-Contract / spec: <the brief excerpt — [workers.md](../workers.md#universal-worker-protocol) universal rule 8>.
+Before writing, read the project's rules and conventions for the files you
+touch; grep for existing utilities and patterns and extend them rather than
+working around one. Calling or importing code outside your owned files is
+fine. When the task needs a change to code outside them, report that change
+in your note with its path:line instead of copying the code into your files:
+a copy drifts from its source. Test first: write or extend the tests for
+the behaviour this step adds, see them fail, then implement until they
+pass. No placeholders or TODOs. Do not remove or skip a test: the gate
+would no longer see what it checked.
 
-Before writing: read the project's rules and conventions for the files you
-touch; grep for existing utilities and patterns and extend them — never
-work around one. No placeholders or TODOs; never remove or skip tests;
-never commit.
-
-stub: create only the public surface with not-implemented bodies; gate on
-the project's compile/type check.
-implement: fill bodies until the specification tests pass; run the
-[scoped check](../verify.md#scoped-check) — as a leaf under a
-decomposing coordinator, its half (b) alone.
-
-Return: files changed, tests touched, verification result, the L0
-evidence table — one `<ID> → <path>:<line>` row per requirement ID in
-the excerpt, naming the line that satisfies it
-([`loop.md`](../loop.md#review-by-join-level); the orchestrator greps it) —
-and anything that needed judgment (report deferred, do not work around it).
-
-Self-check before return (one fix pass, universal rule 7):
-- diff stays inside the owned file set;
+Self-check before you return, with one fix pass and no iteration:
+- the diff stays inside the owned files;
+- the new behaviour has a test that failed before the change;
 - no placeholders or TODOs; no test removed or skipped;
-- the focus gate ran (stub: compile/type check; implement: specification
-  tests + [scoped check](../verify.md#scoped-check));
+- the test command ran once, as the brief says, and no more;
 - existing utilities extended, not reinvented.
 ```

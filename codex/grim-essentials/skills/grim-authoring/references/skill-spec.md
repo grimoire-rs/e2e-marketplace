@@ -51,6 +51,16 @@ both the top-level `allowed-tools` and `claude.allowed-tools` warns on the
 collision (metadata wins) — author only the vendor key for a Claude-only
 value, skip the top-level field to avoid the redundant warning.
 
+`claude.disallowed-tools` is a limit only on Claude. Every other client draws
+a warning that it has no equivalent and installs the skill without the limit.
+
+Any other harness field (Claude's `hooks`, for example) is a native key,
+`native.<client>.<path>`, whose value is YAML — see
+[vendor-metadata.md](vendor-metadata.md#native-keys). A skill's native field is
+dropped, with a warning, on every client that writes the shared
+`.agents/skills` pool. A field that runs commands needs the consumer's flag and
+workspace consent.
+
 ## Catalog Metadata
 
 Skills author catalog metadata **inside the `metadata` map** (unlike
@@ -96,8 +106,10 @@ cost: `README.md` (human-facing readme) and `logo.png`/`logo.svg` (a
 catalog/gallery icon). They are ordinary tree files — no frontmatter, no
 schema meaning — that catalog UIs look for by convention and consumers
 can pull with `grim fetch <ref> --path README.md`
-([well-known assets][well-known]). For a readme at the *repository*
-level (uniform across every kind, not installed with the tree), publish
+([well-known assets][well-known]). They ship with the package; a
+`<name>.README.md` or `<name>.png` *beside* the skill directory feeds the
+catalog description instead and is never packed. For a readme at the
+*repository* level (uniform across every kind, not installed with the tree), publish
 a description companion instead — see
 [release-checklist.md](release-checklist.md#description-companion).
 
@@ -158,12 +170,14 @@ All hard errors exit 65 (DataError) at `grim build` / `grim release`.
 | Malformed YAML; `name` or `description` absent | Hard error — frontmatter parse |
 | Frontmatter `name` ≠ directory name | Hard error — name mismatch |
 | Directory name violates the name charset | Hard error — invalid name |
+| A `.claude-plugin` entry at the skill root (any case; grim 0.17.0 and later) | Hard error, reason `skill-plugin-manifest`, also at install. Ship client-loaded code as a `mod`, the plugin through a marketplace, or list the entry in `.grimignore`. Upgrade note: `https://grimoire.rs/upgrading.html#skill-plugin-manifest` |
 | `description` empty/whitespace or > 1024 chars | Hard error — rejected at parse |
 | `metadata.repository` not `https://` | Hard error — invalid repository URL |
 | `keywords` written as a YAML list | Not accepted — must be one comma string |
 | Known `claude.*` key with a bad literal (`claude.effort: extreme`) | Hard error — publish stops ([projection][projection]) |
 | Typo'd own-namespace key (`claude.efort`) | **Warning + dropped** — silent loss if ignored |
 | Any non-`claude.*` vendor key on a skill (`opencode.*`, `codex.*`, `cursor.*`, `kiro.*`, …) | Always unknown → warning + dropped |
+| `native.<client>` with no field, an empty segment, invalid YAML or a tag | Hard error, exit 65 — see [vendor-metadata.md](vendor-metadata.md#native-keys) |
 | Legacy Claude field at top level (`user-invocable: true`) | Warning only — installs verbatim; migrate to `claude.user-invocable` ([migration][migration]) |
 | `summary`/`keywords` at top level (rule-style) | No error — preserved as unknown keys, but the catalog never sees them |
 

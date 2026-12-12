@@ -1,63 +1,53 @@
 # Tier: low
 
-Inline plan for **trivial two-way-door** changes — one file, ≤30 lines
+Inline plan for **trivial two-way-door** changes: one file, at most 30 lines
 ([`classify.md`](classify.md#tier-signal-table)). **Zero spawns: the
-orchestrator writes the single-WP plan itself** (`adr_0017` C-994). The
-contract-first skeleton (Stub → Specify → Implement → Review) is kept so
-`/hex-execute low` runs it unchanged. Anything Discover reveals to be
-larger stops and re-runs as `/hex-plan medium <target>`.
+orchestrator writes the one-pipeline plan itself.** Anything Discover shows to
+be larger stops and re-runs as `/hex-plan medium <target>`.
 
 `Read` this file from [`SKILL.md`](SKILL.md) after the config is announced.
-Shared vocabulary is linked, not restated: roles in
-[`workers.md`](../hex-core/references/workers.md), the plan template via
-`hex.md › Pointers`, and the outer contracts in
-[`protocol.md`](../hex-core/references/protocol.md).
+The phase text is in [`phases.md`](../hex-core/references/phases.md); this
+file keeps only what differs at `low`.
 
 ## Phase 1: Discover (inline)
 
-Read the target file the prompt names and the project rules for its area
-(project context, cached in `hex.md › Pointers`,
-[`memory.md`](../hex-core/references/memory.md#the-three-sections)). No
-explorer. GitHub: a PR's file list is the scope.
+[phases.md § Discover](../hex-core/references/phases.md#discover), `low` row. No explorer.
 
-**Gate** — the one file is identified and the change fits the `low` row.
+**Gate**: the one file is identified and the change fits the `low` row.
 
 ## Phase 2: Research (skip)
 
+[phases.md § Research](../hex-core/references/phases.md#research).
+
 ## Phase 3: Classify (inline)
 
-One line in the plan: reversibility (two-way), blast radius (one file),
-and why `low` holds.
+[phases.md § Classify](../hex-core/references/phases.md#classify), `low` row.
 
 ## Phase 4: Design (inline)
 
-One paragraph: what changes and the requirement ID(s) it satisfies, with
-the acceptance criterion each test will assert.
+[phases.md § Design](../hex-core/references/phases.md#design), `low` row.
 
 ## Phase 5: Decompose (inline)
 
-A single work package, filled from the template with `Size: S`, the one
-expected file, `Verify` empty (inherits `scoped`), `Review` empty. The
-Status block carries `Tier: low`, `- Tier-grammar: 5` and
-`- Effective-tier: derived` ([`SKILL.md`](SKILL.md#the-plan-artifact)).
+One pipeline of one step, filled from the template: the one expected file, no
+contract wave, no marks. The Status block carries `Tier: low` and
+`- Tier-grammar: 5` ([`SKILL.md`](SKILL.md#the-plan-artifact)).
+
+**Gate**: `hex plan lint <plan> --json` reports no error.
 
 ## Phase 6: Review (inline self-check)
 
-No reviewer. Before handoff, answer the `spec` section of
-[`checklist.md`](../hex-core/references/checklist.md#composition) against
-the plan as its own reviewer — every requirement has an ID, every ID has
-a test the WP will write, nothing unrequested — and the template's
-required sections are present or deliberately deleted. When project
-context names a constitution (cached in `hex.md › Pointers`), apply the
+[phases.md § Review](../hex-core/references/phases.md#review), `low` row. No
+reviewer. When project context names a constitution, apply the
 [constitution gate](../hex-core/references/protocol.md#constitution-gate)
 inline.
 
-**Gate** — the plan is ready for `/hex-execute low`.
+**Gate**: the plan is ready for `/hex-execute`.
 
 ## Upkeep and handoff
 
-Run the [upkeep step](../hex-core/references/protocol.md#upkeep-step),
-then emit the handoff from [`SKILL.md`](SKILL.md) with:
+[phases.md § Upkeep and handoff](../hex-core/references/phases.md#upkeep-and-handoff),
+then the handoff block of [`SKILL.md`](SKILL.md#handoff) with:
 
 ```
 - Scope: trivial (one file)
@@ -66,5 +56,4 @@ then emit the handoff from [`SKILL.md`](SKILL.md) with:
 - Spawns: 0
 ```
 
-Its only artifact is the plan (Status block initialized, active-plan
-pointer recorded in `hex.md › Memory`).
+The only artifact is the plan.
