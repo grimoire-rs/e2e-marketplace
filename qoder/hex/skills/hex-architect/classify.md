@@ -6,12 +6,12 @@ classifier reads the free-text decision and emits a tier — **only `low`,
 `medium`, `high`, or `xhigh`** — with a confidence flag and a ranked list of candidate
 research axes.
 
-The classifier **never emits `max`** — that tier is explicit only,
-`--tier=max` or a plan whose Status block says `Tier: max`
+The classifier emits no `max`: that tier is explicit only, by `--tier=max` or
+a plan whose Status block says `Tier: max`, because its cost is the point
 ([`protocol.md`](../hex-core/references/protocol.md#tier-grammar)). When
-signals split across adjacent tiers, mark **low-confidence** — that forces
-the meta-plan gate in [`SKILL.md`](SKILL.md) step 4. Never fire a mid-flow
-question; ambiguity is resolved at the single gate.
+signals split across adjacent tiers, mark **low-confidence**, which forces the
+meta-plan gate in [`SKILL.md`](SKILL.md) step 4. Ask no mid-flow question; the
+single gate resolves ambiguity.
 
 ## Decision-weight signals
 
@@ -38,10 +38,14 @@ single-area change to an external contract):
 | **high** | One-way-door medium; single area or an internal contract; established pattern applied in a new way, or a bounded novel approach | `storage layout for the new index`, `caching strategy for the lookup path`, `internal event bus vs direct calls` |
 | **xhigh** | One-way-door high; cross-area or an external/public contract; genuinely novel approach; compliance or security-critical | `public plugin API shape`, `wire protocol for the new sync mechanism`, `auth boundary redesign`, `data model migration with no rollback` |
 
-Pick the **highest** tier with at least one clear signal. A single `low` or `medium`
-keyword does not demote a decision whose body describes a one-way-door
-change. `high` is the default working tier — most architecture decisions
-land here.
+Pick the **lowest** tier whose signals all fit the decision. `medium` is the
+default working tier. A higher tier needs a **hard structural signal** — a
+one-way-door decision (`high`), or an external/public contract or
+security-critical irreversible change (`xhigh`) — or the user naming it
+(an explicit tier argument). Area and file counts never raise the tier
+past `high`. Lowering is free; raising needs the user. Reviewed once:
+a decision an accepted ADR already covers is not re-classified or
+re-researched.
 
 ## Confidence rules
 
@@ -54,14 +58,14 @@ land here.
   scope given). Flag it; [`SKILL.md`](SKILL.md) routes into the blocking
   meta-plan gate.
 
-Never manufacture a question when confident: *announce and proceed*, or *let
-the gate handle it*.
+When confident, announce and proceed; when not, the gate handles it.
 
 ## Research axis candidates
 
 The classifier proposes a ranked subset of this catalog based on keywords in
 the decision text; the tier baseline in [`overlays.md`](overlays.md) sets how
-many actually run (`high` 1, `xhigh` 3) — **the user selects which** at the
+many actually run (default 0-1; 3 only when the user asks — an explicit
+`xhigh`/`max` tier or `--research=3`) — **the user selects which** at the
 gate. This is the signature interaction at `/hex-architect`, more central
 here than in any other hex skill.
 
@@ -77,7 +81,8 @@ here than in any other hex skill.
 
 Fewer than 3 candidates surface clearly → the classifier still proposes 3 by
 including the next-best generic matches, flagged as lower-confidence
-suggestions the user can swap out. `hex.md › Preferences` research axes of
+suggestions the user can swap out; plain approval runs only the top-ranked
+one. `hex.md › Preferences` research axes of
 interest fold into these candidates before the gate, ranked alongside the
 keyword-derived ones ([spawn-selection
 precedence](../hex-core/references/protocol.md#spawn-selection-precedence));
@@ -95,7 +100,7 @@ or what success looks like**, the classifier emits up to 3
 (users/context, constraints, success criteria). They ride the **existing
 single gate** exactly like artifact markers
 ([`protocol.md`](../hex-core/references/protocol.md#the-meta-plan-approval-gate));
-never a separate question round. The project's product knowledge (located
+not a separate question round. The project's product knowledge (located
 via `hex.md › Pointers`) answers the users/context slot by default —
 suppress a question whose answer it already holds, and fold that answer
 into the recommendation instead.
