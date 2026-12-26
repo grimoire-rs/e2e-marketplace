@@ -27,14 +27,19 @@ Matches the [`SKILL.md`](SKILL.md) parser:
 --adversary / --no-adversary
 ```
 
-hex-review never exposes a literal model flag — model choice resolves
-through [`models.md`](../hex-core/references/models.md) only, per
-[spawn-selection precedence](../hex-core/references/protocol.md#spawn-selection-precedence).
+hex-review never exposes a literal model flag: every seat is the `standard`
+class at every tier ([`SKILL.md` § Caps and halts](SKILL.md#caps-and-halts),
+[`models.md`](../hex-core/references/models.md)). Axes scale seat count, not
+seat class. On the finder path
+([`SKILL.md` § The review call](SKILL.md#the-review-call)) the tier picks the
+finder's argument string and `breadth` has no seat to scale; `rca` and
+`adversary` apply on both paths.
 
 ## breadth axis
 
 Controls the Stage 2 panel. Stage 1 (`reviewer` focus `spec` +
-test-coverage emphasis) runs at every tier regardless of breadth.
+test-coverage emphasis, split per pipeline) runs at every tier regardless of
+breadth.
 
 | Value | Effect |
 |---|---|
@@ -66,38 +71,29 @@ xhigh → `on` (above Suggest), max → `on` (above Suggest).
 
 ## adversary axis
 
-Controls whether the configured cross-model adversary skill runs against
-the diff (or the artifact, when the target is a markdown file), launched
-**inside the Stage 2 batch, last** — never after the panel
-([`adversary.md`](../hex-core/references/adversary.md#adversary-contract),
-`adr_0016` C-987) — and triaged in the Cross-model phase. The skill name is read from the
-Preferences section of `.agents/memory/hex.md` (`codex-adversary`
-is only an example value); the full contract — scopes, one-shot rule, 4-way
-triage, graceful skip, stall bound and backstop — is in
-[`adversary.md`](../hex-core/references/adversary.md#adversary-contract).
-This is `code-diff` scope for a branch/PR/working-tree target,
-`plan-artifact` scope for a markdown-artifact target
-([`classify.md`](classify.md#plan-and-artifact-targets)).
+Controls whether the configured cross-model adversary skill runs against the
+diff (`code-diff` scope) or a markdown artifact (`plan-artifact` scope,
+[`classify.md`](classify.md#plan-and-artifact-targets)). It launches in the
+call's batch, last, and its return is triaged in the cross-model phase. The
+skill name is read from `hex.md › Preferences` (`nox-review` is only an
+example value); scopes, the one-shot rule, 4-way triage, the bound and the
+[graceful skip](../hex-core/references/adversary.md#graceful-skip) are the
+[adversary contract](../hex-core/references/adversary.md#adversary-contract)'s.
 
 | Value | Effect |
 |---|---|
 | `off` | No cross-model pass. |
-| `on` | Invoke the adversary skill once against the diff or artifact, launched last in the Stage 2 batch. One-shot, no loop. Triage its findings 4-way (actionable / deferred / stated-convention / trivia). Review is read-only: an actionable finding is reported, never auto-fixed — hand off to `/hex-execute` if the caller wants it applied. |
+| `on` | One adversary call, triaged 4-way. An actionable finding is reported, never fixed; hand off to `/hex-execute`. |
 
 Per-tier defaults:
 
 | Tier | adversary default |
 |---|---|
 | low | `off` (inline tier); explicit `--adversary` runs it alone, read-only |
-| medium | `off` (two-way door — cost outweighs value) |
-| high | `off`, auto-on when [`classify.md`](classify.md) fires `adversary=on` for a one-way-door or security signal; explicit via `--adversary` |
-| xhigh | `on` (a default part of the flow; a skip is surfaced prominently) |
-| max | `on` — **every** entry of a list-valued `adversary` key, in the Stage 2 batch; below `max` the first entry only (`adr_0017` C-995) |
-
-When the adversary produces no review — the named skill is unavailable, or it
-ran and did not complete one — log
-`Cross-model review skipped: <reason>` and continue — a gate, not a
-blocker ([`adversary.md`](../hex-core/references/adversary.md#adversary-contract)).
+| medium | `on` |
+| high | `on` |
+| xhigh | `on` (a skip is surfaced prominently) |
+| max | `on`: **every** entry of a list-valued `adversary` key; below `max` the first available entry, in list order (`adr_0017`, `adr_0028`) |
 
 ## Precedence
 
@@ -118,4 +114,4 @@ axis's source.
 |---|---|---|---|---|---|
 | breadth | minimal (inline) | minimal | full | adversarial | adversarial |
 | rca | off | off | on (Block/High) | on (above Suggest) | on (above Suggest) |
-| adversary | off | off | off (auto-on on signal) | on (mandatory) | on (every configured) |
+| adversary | off | on | on | on | on (every configured) |
